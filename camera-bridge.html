@@ -25,23 +25,23 @@
     background-size: cover;
     background-position: center;
     color: #fff;
-    padding: 26px 20px;
+    padding: 20px 20px;
     text-align: center;
     border-bottom: 2px solid var(--accent);
   }
   .banner-comp { font-size: 12px; letter-spacing: 2px; font-weight: 800; color: var(--accent); }
-  .banner-title { font-size: 24px; font-weight: 800; margin: 4px 0; }
+  .banner-title { font-size: 22px; font-weight: 800; margin: 4px 0; }
   .banner-sub { font-size: 12px; opacity: 0.85; }
   .banner-tag { font-size: 13px; margin-top: 6px; opacity: 0.9; }
 
-  .wrap { max-width: 1080px; margin: 24px auto; padding: 0 18px 50px; }
+  .wrap { max-width: 1120px; margin: 20px auto; padding: 0 18px 50px; }
   .card {
     background: var(--card); border: 1px solid var(--border); border-radius: 14px;
     padding: 24px; box-shadow: 0 6px 20px rgba(0,0,0,0.04);
   }
 
   .btn {
-    border: none; border-radius: 10px; padding: 12px 22px; font-weight: 700;
+    border: none; border-radius: 10px; padding: 12px 20px; font-weight: 700;
     cursor: pointer; font-size: 14px; transition: 0.15s;
   }
   .btn:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -64,10 +64,14 @@
   }
 
   .timer-card {
-    background: #0e1117; color: #fff; border-radius: 12px; padding: 16px;
+    background: #0e1117; color: #fff; border-radius: 12px; padding: 14px 16px;
     text-align: center; margin-bottom: 14px; border: 1px solid rgba(212,175,55,0.4);
   }
-  .timer-val { font-size: 32px; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .timer-val { font-size: 30px; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .timer-overall {
+    margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.14);
+    font-size: 12px; color: #d1d5db; font-variant-numeric: tabular-nums;
+  }
   .round-pill {
     display: inline-block; background: rgba(212,175,55,0.18); color: #92400e;
     border: 1px solid rgba(212,175,55,0.45); font-size: 12px; font-weight: 700;
@@ -81,6 +85,7 @@
   }
   .st-speak { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
   .st-listen { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+  .st-rec { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
   .st-warn { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
 
   .transcript-box {
@@ -112,8 +117,13 @@
   .pal-btn.cur { border: 2px solid #0e1117; }
 
   .overlay {
-    position: fixed; inset: 0; background: rgba(14,17,23,0.94); color: #fff;
+    position: fixed; inset: 0; background: rgba(14,17,23,0.96); color: #fff;
     z-index: 999; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; text-align: center; padding: 24px;
+  }
+  .fs-lock {
+    position: fixed; inset: 0; background: rgba(10,12,18,0.98); color: #fff;
+    z-index: 1500; display: flex; flex-direction: column; align-items: center;
     justify-content: center; text-align: center; padding: 24px;
   }
   .warn-banner {
@@ -150,20 +160,20 @@
     </p>
 
     <div style="background:#f9fafb;border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:16px;font-size:14px;line-height:1.7;">
-      <strong>Automated Assessment Flow (<span id="stTotalMin">40</span> Minutes Total):</strong><br>
+      <strong>Automated Assessment Flow (<span id="stTotalMin">40</span> Minutes Overall):</strong><br>
       1. <strong>Round 1 (<span id="stR1Min">20</span> min):</strong> Face-to-Face Camera-On Spoken Technical Interview (Voice Only)<br>
       2. <strong>Round 2 (<span id="stR2Min">10</span> min):</strong> <span id="stMcqCnt">30</span> Course-Specific MCQs<br>
-      <span id="stR3Line">3. <strong>Round 3 (10 min):</strong> Spoken HR Interview<br></span>
+      <span id="stR3Line">3. <strong>Round 3 (<span id="stR3Min">10</span> min):</strong> Spoken HR Interview<br></span>
     </div>
 
     <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:12px 16px;font-size:13px;color:#92400e;margin-bottom:18px;">
-      <strong>Exam Mode Rules:</strong> Keep your camera & microphone enabled throughout the interview. Switching tabs, exiting fullscreen, or using keyboard shortcuts will be recorded for HR review. Speak clearly after each question—watch your live words appear on screen before clicking Next.
+      <strong>Strict Fullscreen Exam Mode:</strong> Clicking Start opens the entire interview in Fullscreen with Camera & Microphone active. Exiting fullscreen, switching tabs, or pressing shortcuts is blocked and logged for HR review.
     </div>
 
     <div id="launchErr" class="status-bar st-warn hidden"></div>
 
     <button class="btn btn-primary" id="btnStart" style="width:100%;font-size:16px;padding:15px;" onclick="startInterviewFlow()">
-      Start Interview Now
+      Start Fullscreen Interview Now
     </button>
   </div>
 
@@ -189,7 +199,8 @@
         <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:18px;">
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button class="btn btn-outline" onclick="repeatCurrentQuestion()">🔊 Repeat Question</button>
-            <button class="btn btn-outline" onclick="forceStartListening()">🎙️ Speak Now / Restart Mic</button>
+            <button class="btn btn-outline" onclick="forceStartListening()">🎙️ Restart Mic</button>
+            <button class="btn btn-outline" id="btnBackupMode" onclick="activateBackupRecorder()">● Use Backup Voice Recorder</button>
           </div>
           <button class="btn btn-primary" id="btnSpokenNext" onclick="nextSpokenQuestion()">Save & Next Question →</button>
         </div>
@@ -223,6 +234,7 @@
       <div class="timer-card">
         <div style="font-size:11px;letter-spacing:1.5px;opacity:0.75;" id="timerLabel">ROUND 1 TIME LEFT</div>
         <div class="timer-val" id="timerVal">20:00</div>
+        <div class="timer-overall">Overall Time Left: <strong id="overallTimerVal" style="color:#fff;">40:00</strong></div>
       </div>
 
       <div class="cam-box">
@@ -233,33 +245,45 @@
       <div class="card" style="padding:14px;font-size:12px;line-height:1.7;">
         <div style="font-weight:700;" id="sideCandName"></div>
         <div style="color:var(--muted);margin-bottom:6px;" id="sideCourse"></div>
-        <div>Exam Shield: <strong style="color:var(--ok);">Active</strong></div>
+        <div>Fullscreen Lock: <strong style="color:var(--ok);">Active</strong></div>
         <div>Alerts Recorded: <strong id="violCountLbl">0</strong></div>
         <div>Server Sync: <strong id="syncStatusLbl" style="color:var(--ok);">Connected</strong></div>
       </div>
     </div>
   </div>
 
-  <!-- RETRY SCREEN IF FINAL SAVE FAILS -->
   <div id="viewSaveFailed" class="card hidden" style="max-width:640px;margin:0 auto;text-align:center;padding:38px 24px;">
     <h2 style="color:var(--err);margin-top:0;">Could Not Save Final Submission</h2>
     <p id="saveFailMsg" style="color:#374151;line-height:1.6;"></p>
-    <p style="font-size:13px;color:var(--muted);">Do NOT close this tab. Check your internet connection and click below to submit your saved answers.</p>
-    <button class="btn btn-primary" id="btnRetrySubmit" onclick="finalizeEntireInterview()">Retry Saving Interview</button>
+    <p style="font-size:13px;color:var(--muted);">Do NOT close this tab. Check your internet connection and click below to submit.</p>
+    <button class="btn btn-primary" onclick="finalizeEntireInterview()">Retry Saving Interview</button>
   </div>
 
   <div id="viewDone" class="card hidden" style="max-width:640px;margin:0 auto;text-align:center;padding:44px 24px;">
     <div style="font-size:48px;margin-bottom:10px;">✅</div>
     <h1 style="margin:0 0 8px;">Interview Submitted Successfully!</h1>
     <p style="color:#374151;line-height:1.6;" id="doneMsg">
-      Thank you for completing your assessment with APEX SKILL TECHNOLOGIES. Your spoken transcripts, MCQ answers, and AI evaluation have been securely saved for HR review. You will receive your result by email.
+      Thank you for completing your assessment with APEX SKILL TECHNOLOGIES. Your spoken answers and MCQ responses have been saved for HR review. You will receive an email from our HR team after evaluation.
     </p>
   </div>
 </div>
 
+<!-- TRANSITION OVERLAY -->
 <div id="transOverlay" class="overlay hidden">
   <h1 id="transTitle" style="color:var(--accent);margin:0 0 8px;"></h1>
   <p id="transSub" style="font-size:16px;max-width:500px;"></p>
+</div>
+
+<!-- FULLSCREEN ENFORCEMENT LOCK OVERLAY -->
+<div id="fsLockOverlay" class="fs-lock hidden">
+  <div style="font-size:42px;margin-bottom:8px;">🔒</div>
+  <h1 style="color:var(--accent);margin:0 0 8px;">Fullscreen Mode Required</h1>
+  <p style="max-width:480px;color:#d1d5db;line-height:1.6;margin-bottom:22px;">
+    You exited fullscreen mode. This event has been recorded for HR review. Return to fullscreen to continue your interview.
+  </p>
+  <button class="btn btn-primary" style="font-size:16px;padding:14px 28px;" onclick="returnToFullscreen()">
+    Return to Fullscreen & Continue
+  </button>
 </div>
 
 <script>
@@ -271,8 +295,11 @@ let SESSION = null;
 let MEDIA_STREAM = null;
 let ACTIVE_ROUND = 0;
 let ROUND_TIMER = null;
+let OVERALL_TIMER = null;
 let SECONDS_LEFT = 0;
+let OVERALL_SECONDS_LEFT = 0;
 
+// Spoken round & dual-engine voice capture
 let SPOKEN_QUESTIONS = [];
 let SPOKEN_IDX = 0;
 let R1_ANSWERS = [];
@@ -282,11 +309,23 @@ let INTERIM_TRANSCRIPT = '';
 let RECOGNITION = null;
 let SHOULD_LISTEN = false;
 let SPEAK_FALLBACK_TIMER = null;
+let SPEECH_LANG = 'en-US';
+let NET_ERR_COUNT = 0;
 
+// Backup MediaRecorder state (auto-activates if Web Speech network fails)
+let USE_BACKUP_REC = false;
+let REC_STREAM = null;
+let MEDIA_REC = null;
+let REC_CHUNKS = [];
+let REC_SECONDS = 0;
+let REC_TICK = null;
+
+// MCQ & proctoring state
 let MCQ_IDX = 0;
 let MCQ_ANSWERS = {};
 let VIOLATIONS = [];
 let EXAM_ACTIVE = false;
+let SUBMITTING_FINAL = false;
 
 window.addEventListener('DOMContentLoaded', initSession);
 
@@ -311,21 +350,14 @@ async function apiPostWithRetry(payload, maxRetries) {
       });
       const text = await resp.text();
       let parsed;
-      try {
-        parsed = JSON.parse(text);
-      } catch (jsonErr) {
-        throw new Error('Server did not return JSON (check Apps Script Who has access = Anyone & /exec URL).');
-      }
-      if (!parsed.ok) {
-        throw new Error(parsed.error || 'Server rejected save request.');
-      }
+      try { parsed = JSON.parse(text); }
+      catch (jsonErr) { throw new Error('Server did not return JSON. Check Apps Script /exec deployment.'); }
+      if (!parsed.ok) throw new Error(parsed.error || 'Server rejected save request.');
       setSyncStatus('✓ Saved', false);
       return parsed;
     } catch (err) {
       lastErr = err;
-      if (i < tries) {
-        await new Promise(r => setTimeout(r, 1000 * i));
-      }
+      if (i < tries) await new Promise(r => setTimeout(r, 700 * i));
     }
   }
   setSyncStatus('⚠ Save Failed', true);
@@ -341,16 +373,14 @@ async function initSession() {
     const resp = await fetch(API_URL + '?action=getSession&token=' + encodeURIComponent(TOKEN), { redirect: 'follow' });
     const data = await resp.json();
     if (data.branding) applyBranding(data.branding);
-    if (!data.ok) {
-      showError(data.error || 'Could not load interview session.');
-      return;
-    }
+    if (!data.ok) { showError(data.error || 'Could not load interview session.'); return; }
     SESSION = data;
+
     if (data.alreadyCompleted) {
       document.getElementById('viewLoading').classList.add('hidden');
       document.getElementById('viewDone').classList.remove('hidden');
       document.getElementById('doneMsg').textContent =
-        `Hello ${data.candidate.name}, your assessment (${data.candidate.candidateId}) is already submitted and under HR review. You will receive your result by email.`;
+        `Hello ${data.candidate.name}, your assessment (${data.candidate.candidateId}) is already submitted and under HR review. You will receive an email after review.`;
       return;
     }
 
@@ -361,8 +391,9 @@ async function initSession() {
     document.getElementById('stCourse').textContent = c.courseName;
     document.getElementById('stR1Min').textContent = camp.round1Minutes;
     document.getElementById('stR2Min').textContent = camp.round2Minutes;
+    document.getElementById('stR3Min').textContent = camp.round3Minutes;
     document.getElementById('stMcqCnt').textContent = camp.mcqs.length;
-    document.getElementById('stTotalMin').textContent = camp.round1Minutes + camp.round2Minutes + (camp.round3Enabled ? camp.round3Minutes : 0);
+    document.getElementById('stTotalMin').textContent = camp.overallMinutes;
     if (!camp.round3Enabled) document.getElementById('stR3Line').classList.add('hidden');
 
     document.getElementById('sideCandName').textContent = c.name + ' (' + c.candidateId + ')';
@@ -385,7 +416,7 @@ function applyBranding(b) {
     ? `linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('${b.bannerImageUrl}')`
     : 'none';
   el.innerHTML = `
-    ${b.logoUrl ? `<img src="${esc(b.logoUrl)}" style="max-height:50px;margin-bottom:8px;"><br>` : ''}
+    ${b.logoUrl ? `<img src="${esc(b.logoUrl)}" style="max-height:46px;margin-bottom:6px;"><br>` : ''}
     <div class="banner-comp">${esc(b.companyName)}</div>
     <div class="banner-title">${esc(b.portalTitle)}</div>
     <div class="banner-sub">${esc(b.subtitle)}</div>
@@ -399,36 +430,40 @@ function showError(msg) {
   document.getElementById('viewError').classList.remove('hidden');
 }
 
+function requestFullscreenNow() {
+  const el = document.documentElement;
+  if (el.requestFullscreen) return el.requestFullscreen().catch(() => {});
+  if (el.webkitRequestFullscreen) { el.webkitRequestFullscreen(); return Promise.resolve(); }
+  return Promise.resolve();
+}
+
+function returnToFullscreen() {
+  requestFullscreenNow().then(() => {
+    if (document.fullscreenElement) {
+      document.getElementById('fsLockOverlay').classList.add('hidden');
+    }
+  });
+}
+
 async function startInterviewFlow() {
+  // Trigger Fullscreen IMMEDIATELY inside the user's direct click gesture
+  requestFullscreenNow();
+
   const errBox = document.getElementById('launchErr');
   errBox.classList.add('hidden');
   const btn = document.getElementById('btnStart');
   btn.disabled = true;
   btn.textContent = 'Requesting Camera & Microphone...';
 
-  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SpeechRec) {
-    errBox.textContent = 'Voice recognition requires Google Chrome or Microsoft Edge. Open this link in Chrome/Edge.';
-    errBox.classList.remove('hidden');
-    btn.disabled = false; btn.textContent = 'Start Interview Now';
-    return;
-  }
-
   try {
-    // Request both to confirm mic permission, then immediately release the audio track so SpeechRecognition has exclusive mic access
     const fullStream = await navigator.mediaDevices.getUserMedia({
       video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
       audio: true
     });
+    // Release mic track immediately so SpeechRecognition has exclusive access
     fullStream.getAudioTracks().forEach(t => t.stop());
     MEDIA_STREAM = new MediaStream(fullStream.getVideoTracks());
     document.getElementById('camVideo').srcObject = MEDIA_STREAM;
-
-    try {
-      if (document.documentElement.requestFullscreen) {
-        await document.documentElement.requestFullscreen();
-      }
-    } catch (fsErr) {}
 
     btn.textContent = 'Starting Assessment...';
     await apiPostWithRetry({ action: 'startAssessment', token: TOKEN }, 3);
@@ -437,15 +472,27 @@ async function startInterviewFlow() {
     enableAntiCheat();
     document.getElementById('viewReady').classList.add('hidden');
     document.getElementById('viewExam').classList.remove('hidden');
+
+    // Enforce fullscreen if browser dropped it during permission popup
+    if (!document.fullscreenElement) {
+      document.getElementById('fsLockOverlay').classList.remove('hidden');
+    }
+
+    startOverallTimer(SESSION.campaign.overallMinutes * 60);
     startSpokenRound(1);
   } catch (e) {
     stopMedia();
-    errBox.textContent = 'Could not start interview: ' + (e.message || e);
+    try { if (document.fullscreenElement) await document.exitFullscreen(); } catch (fsE) {}
+    errBox.textContent = 'Camera & Microphone permission is required: ' + (e.message || e);
     errBox.classList.remove('hidden');
     btn.disabled = false;
-    btn.textContent = 'Start Interview Now';
+    btn.textContent = 'Start Fullscreen Interview Now';
   }
 }
+
+/* ============================================================================
+   SPOKEN ROUNDS + DUAL-ENGINE VOICE RECOGNITION (WEB SPEECH + GEMINI BACKUP)
+============================================================================ */
 
 function startSpokenRound(roundNum) {
   ACTIVE_ROUND = roundNum;
@@ -461,25 +508,28 @@ function startSpokenRound(roundNum) {
     roundNum === 1 ? 'ROUND 1 TIME LEFT' : 'ROUND 3 TIME LEFT';
 
   const mins = roundNum === 1 ? camp.round1Minutes : camp.round3Minutes;
-  startTimer(mins * 60, () => finishSpokenRound(true));
+  startRoundTimer(mins * 60, () => finishSpokenRound(true));
   loadSpokenQuestion();
 }
 
 function loadSpokenQuestion() {
   stopListening();
+  stopBackupRecorderOnly();
   window.speechSynthesis.cancel();
   clearTimeout(SPEAK_FALLBACK_TIMER);
 
   FINAL_TRANSCRIPT = '';
   INTERIM_TRANSCRIPT = '';
+  NET_ERR_COUNT = 0;
   renderTranscript();
 
   const q = SPOKEN_QUESTIONS[SPOKEN_IDX];
   document.getElementById('spokenCounter').textContent = `Question ${SPOKEN_IDX + 1} of ${SPOKEN_QUESTIONS.length}`;
   document.getElementById('spokenQuestion').textContent = q;
+  document.getElementById('btnSpokenNext').disabled = false;
   document.getElementById('btnSpokenNext').textContent =
     (SPOKEN_IDX === SPOKEN_QUESTIONS.length - 1)
-      ? (ACTIVE_ROUND === 1 ? 'Finish Round 1 →' : 'Finish Interview ✓')
+      ? (ACTIVE_ROUND === 1 ? 'Finish Round 1 →' : 'Submit Interview ✓')
       : 'Save & Next Question →';
 
   speakQuestionAloud(q);
@@ -487,29 +537,34 @@ function loadSpokenQuestion() {
 
 function speakQuestionAloud(text) {
   setVoiceStatus('speak', '🔊 AI Interviewer is asking the question...');
-  let startedListening = false;
-  const beginMic = () => {
-    if (startedListening) return;
-    startedListening = true;
+  let started = false;
+  const beginCapture = () => {
+    if (started) return;
+    started = true;
     clearTimeout(SPEAK_FALLBACK_TIMER);
-    startListening();
+    if (USE_BACKUP_REC || !(window.SpeechRecognition || window.webkitSpeechRecognition)) {
+      activateBackupRecorder();
+    } else {
+      startListening();
+    }
   };
 
   try {
     const utter = new SpeechSynthesisUtterance(text);
     utter.lang = 'en-US';
     utter.rate = 1.0;
-    utter.onend = beginMic;
-    utter.onerror = beginMic;
+    utter.onend = beginCapture;
+    utter.onerror = beginCapture;
     window.speechSynthesis.speak(utter);
-    SPEAK_FALLBACK_TIMER = setTimeout(beginMic, Math.max(3000, Math.min(9000, text.length * 65)));
+    SPEAK_FALLBACK_TIMER = setTimeout(beginCapture, Math.max(2500, Math.min(8500, text.length * 60)));
   } catch (e) {
-    beginMic();
+    beginCapture();
   }
 }
 
 function repeatCurrentQuestion() {
   stopListening();
+  stopBackupRecorderOnly();
   window.speechSynthesis.cancel();
   speakQuestionAloud(SPOKEN_QUESTIONS[SPOKEN_IDX]);
 }
@@ -517,63 +572,78 @@ function repeatCurrentQuestion() {
 function forceStartListening() {
   window.speechSynthesis.cancel();
   clearTimeout(SPEAK_FALLBACK_TIMER);
+  USE_BACKUP_REC = false;
+  NET_ERR_COUNT = 0;
+  stopBackupRecorderOnly();
   startListening();
 }
 
 function startListening() {
   const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SpeechRec) return;
+  if (!SpeechRec) { activateBackupRecorder(); return; }
 
   stopListening();
   SHOULD_LISTEN = true;
-  setVoiceStatus('listen', '🎙️ Listening... Speak clearly into your microphone.');
+  setVoiceStatus('listen', '🎙️ Listening live... Speak clearly into your microphone.');
 
-  RECOGNITION = new SpeechRec();
-  RECOGNITION.lang = 'en-IN';
-  RECOGNITION.continuous = true;
-  RECOGNITION.interimResults = true;
+  // ALWAYS construct a brand-new SpeechRecognition instance (prevents stuck network errors)
+  const rec = new SpeechRec();
+  RECOGNITION = rec;
+  rec.lang = SPEECH_LANG;
+  rec.continuous = true;
+  rec.interimResults = true;
+  rec.maxAlternatives = 1;
 
-  RECOGNITION.onresult = (event) => {
+  rec.onresult = (event) => {
+    NET_ERR_COUNT = 0;
     let interim = '';
     for (let i = event.resultIndex; i < event.results.length; i++) {
       const piece = event.results[i][0].transcript;
-      if (event.results[i].isFinal) {
-        FINAL_TRANSCRIPT += piece.trim() + ' ';
-      } else {
-        interim += piece;
-      }
+      if (event.results[i].isFinal) FINAL_TRANSCRIPT += piece.trim() + ' ';
+      else interim += piece;
     }
     INTERIM_TRANSCRIPT = interim;
     renderTranscript();
   };
 
-  RECOGNITION.onerror = (ev) => {
+  rec.onerror = (ev) => {
     if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') {
-      setVoiceStatus('warn', '⚠ Microphone blocked. Allow mic permission in browser and click Restart Mic.');
       SHOULD_LISTEN = false;
-    } else if (ev.error === 'audio-capture') {
-      setVoiceStatus('warn', '⚠ No microphone audio detected. Check your mic device and click Restart Mic.');
-    } else if (ev.error === 'network') {
-      setVoiceStatus('warn', '⚠ Voice service network issue. Click Restart Mic to continue.');
+      setVoiceStatus('warn', '⚠ Microphone blocked. Allow mic permission in browser and click Restart Mic.');
+      return;
+    }
+    if (ev.error === 'network' || ev.error === 'audio-capture') {
+      NET_ERR_COUNT++;
+      if (NET_ERR_COUNT === 1) {
+        // Auto-recover silently with alternate locale
+        SPEECH_LANG = (SPEECH_LANG === 'en-US') ? 'en-IN' : 'en-US';
+        setVoiceStatus('speak', '↻ Reconnecting voice service automatically...');
+      } else {
+        // Browser/network blocks Chrome Web Speech -> switch seamlessly to Direct Backup Voice Recorder!
+        SHOULD_LISTEN = false;
+        USE_BACKUP_REC = true;
+        activateBackupRecorder();
+      }
     }
   };
 
-  RECOGNITION.onend = () => {
+  rec.onend = () => {
     if (INTERIM_TRANSCRIPT.trim()) {
       FINAL_TRANSCRIPT += INTERIM_TRANSCRIPT.trim() + ' ';
       INTERIM_TRANSCRIPT = '';
       renderTranscript();
     }
-    if (SHOULD_LISTEN && (ACTIVE_ROUND === 1 || ACTIVE_ROUND === 3)) {
+    if (SHOULD_LISTEN && !USE_BACKUP_REC && (ACTIVE_ROUND === 1 || ACTIVE_ROUND === 3)) {
+      const delay = NET_ERR_COUNT > 0 ? 700 : 250;
       setTimeout(() => {
-        if (SHOULD_LISTEN && RECOGNITION) {
-          try { RECOGNITION.start(); } catch (e) {}
+        if (SHOULD_LISTEN && !USE_BACKUP_REC && (ACTIVE_ROUND === 1 || ACTIVE_ROUND === 3)) {
+          startListening();
         }
-      }, 250);
+      }, delay);
     }
   };
 
-  try { RECOGNITION.start(); } catch (e) {}
+  try { rec.start(); } catch (e) { activateBackupRecorder(); }
 }
 
 function stopListening() {
@@ -583,9 +653,95 @@ function stopListening() {
     INTERIM_TRANSCRIPT = '';
   }
   if (RECOGNITION) {
-    try { RECOGNITION.onend = null; RECOGNITION.stop(); } catch (e) {}
+    try { RECOGNITION.onend = null; RECOGNITION.onerror = null; RECOGNITION.abort(); } catch (e) {}
     RECOGNITION = null;
   }
+}
+
+async function activateBackupRecorder() {
+  stopListening();
+  stopBackupRecorderOnly();
+  USE_BACKUP_REC = true;
+  REC_CHUNKS = [];
+  REC_SECONDS = 0;
+
+  try {
+    REC_STREAM = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const mimeOpts = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg'];
+    let chosenMime = '';
+    for (let i = 0; i < mimeOpts.length; i++) {
+      if (window.MediaRecorder && MediaRecorder.isTypeSupported(mimeOpts[i])) {
+        chosenMime = mimeOpts[i];
+        break;
+      }
+    }
+    MEDIA_REC = new MediaRecorder(REC_STREAM, chosenMime ? { mimeType: chosenMime, audioBitsPerSecond: 16000 } : undefined);
+    MEDIA_REC.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) REC_CHUNKS.push(ev.data); };
+    MEDIA_REC.start(1000);
+
+    setVoiceStatus('rec', '● Backup Voice Recorder Active — Speak freely, your voice will auto-transcribe when you click Next.');
+    document.getElementById('transcriptBox').innerHTML =
+      (FINAL_TRANSCRIPT ? esc(FINAL_TRANSCRIPT) + '<br><br>' : '') +
+      '<strong style="color:#92400e;">🎙️ Recording your spoken voice directly (Backup Mode)... Speak clearly and click Save & Next when done.</strong>';
+
+    clearInterval(REC_TICK);
+    REC_TICK = setInterval(() => {
+      REC_SECONDS++;
+      document.getElementById('wordCountPill').textContent = `Recording: ${REC_SECONDS}s`;
+    }, 1000);
+  } catch (e) {
+    setVoiceStatus('warn', '⚠ Could not access microphone for backup recording: ' + e.message);
+  }
+}
+
+function stopBackupRecorderOnly() {
+  clearInterval(REC_TICK);
+  if (MEDIA_REC && MEDIA_REC.state !== 'inactive') {
+    try { MEDIA_REC.stop(); } catch (e) {}
+  }
+  MEDIA_REC = null;
+  if (REC_STREAM) {
+    REC_STREAM.getTracks().forEach(t => t.stop());
+    REC_STREAM = null;
+  }
+}
+
+function finishBackupRecordingAndTranscribe() {
+  return new Promise((resolve) => {
+    clearInterval(REC_TICK);
+    if (!MEDIA_REC || MEDIA_REC.state === 'inactive') {
+      stopBackupRecorderOnly();
+      resolve('');
+      return;
+    }
+    const mime = MEDIA_REC.mimeType || 'audio/webm';
+    MEDIA_REC.onstop = async () => {
+      if (REC_STREAM) { REC_STREAM.getTracks().forEach(t => t.stop()); REC_STREAM = null; }
+      const blob = new Blob(REC_CHUNKS, { type: mime });
+      MEDIA_REC = null;
+      REC_CHUNKS = [];
+      if (blob.size < 1500) { resolve(''); return; }
+
+      setVoiceStatus('speak', '✨ Converting your recorded voice into text...');
+      const reader = new FileReader();
+      reader.onloadend = async () => {
+        try {
+          const b64 = String(reader.result || '').split(',')[1];
+          const res = await apiPostWithRetry({
+            action: 'transcribeAudio',
+            token: TOKEN,
+            audioBase64: b64,
+            mimeType: mime
+          }, 2);
+          resolve(res.transcript || '');
+        } catch (err) {
+          resolve('');
+        }
+      };
+      reader.readAsDataURL(blob);
+    };
+    try { MEDIA_REC.stop(); } catch (e) { resolve(''); }
+  });
 }
 
 function getCombinedSpokenText() {
@@ -596,7 +752,7 @@ function renderTranscript() {
   const combined = getCombinedSpokenText();
   const words = combined ? combined.split(' ').filter(Boolean).length : 0;
   const pill = document.getElementById('wordCountPill');
-  if (pill) pill.textContent = `Captured: ${words} word${words === 1 ? '' : 's'}`;
+  if (pill && !USE_BACKUP_REC) pill.textContent = `Captured: ${words} word${words === 1 ? '' : 's'}`;
 
   const box = document.getElementById('transcriptBox');
   if (!combined) {
@@ -609,7 +765,8 @@ function renderTranscript() {
 
 function setVoiceStatus(type, text) {
   const el = document.getElementById('voiceStatus');
-  el.className = 'status-bar ' + (type === 'listen' ? 'st-listen' : (type === 'warn' ? 'st-warn' : 'st-speak'));
+  const cls = type === 'listen' ? 'st-listen' : (type === 'rec' ? 'st-rec' : (type === 'warn' ? 'st-warn' : 'st-speak'));
+  el.className = 'status-bar ' + cls;
   document.getElementById('voiceStatusText').textContent = text;
 }
 
@@ -620,17 +777,30 @@ function saveCurrentSpokenAnswer() {
   else R3_ANSWERS[SPOKEN_IDX] = entry;
 }
 
-function nextSpokenQuestion() {
+async function nextSpokenQuestion() {
+  const btn = document.getElementById('btnSpokenNext');
+  btn.disabled = true;
+
+  if (USE_BACKUP_REC && MEDIA_REC) {
+    btn.textContent = 'Transcribing Voice...';
+    const extraText = await finishBackupRecordingAndTranscribe();
+    if (extraText) FINAL_TRANSCRIPT = (FINAL_TRANSCRIPT + ' ' + extraText).trim();
+  }
+
   const captured = getCombinedSpokenText();
   if (!captured) {
-    if (!confirm('No spoken words were captured for this question yet. Click Cancel to speak your answer, or OK to skip.')) {
-      forceStartListening();
+    if (!confirm('No spoken answer was captured for this question yet. Click Cancel to speak again, or OK to skip.')) {
+      btn.disabled = false;
+      btn.textContent = (SPOKEN_IDX === SPOKEN_QUESTIONS.length - 1) ? 'Finish Round →' : 'Save & Next Question →';
+      if (USE_BACKUP_REC) activateBackupRecorder();
+      else forceStartListening();
       return;
     }
   }
+
   saveCurrentSpokenAnswer();
 
-  // Auto-save progress in background after every spoken question
+  // Fire-and-forget incremental progress save (zero delay)
   const actionName = ACTIVE_ROUND === 1 ? 'saveRound1' : 'saveRound3';
   const payloadAnswers = ACTIVE_ROUND === 1 ? R1_ANSWERS : R3_ANSWERS;
   apiPostWithRetry({ action: actionName, token: TOKEN, answers: payloadAnswers, violations: VIOLATIONS }, 2).catch(() => {});
@@ -645,23 +815,28 @@ function nextSpokenQuestion() {
 
 async function finishSpokenRound(autoByTimer) {
   clearInterval(ROUND_TIMER);
+  if (USE_BACKUP_REC && MEDIA_REC) {
+    const extra = await finishBackupRecordingAndTranscribe();
+    if (extra) FINAL_TRANSCRIPT = (FINAL_TRANSCRIPT + ' ' + extra).trim();
+  }
   saveCurrentSpokenAnswer();
   stopListening();
+  stopBackupRecorderOnly();
   window.speechSynthesis.cancel();
   clearTimeout(SPEAK_FALLBACK_TIMER);
 
   if (ACTIVE_ROUND === 1) {
-    showTransition('Round 1 Completed!', 'Saving spoken responses and launching Round 2 (MCQ Examination)...');
-    try {
-      await apiPostWithRetry({ action: 'saveRound1', token: TOKEN, answers: R1_ANSWERS, violations: VIOLATIONS }, 3);
-    } catch (e) {
-      // Round 1 is also re-bundled in completeAssessment at the end
-    }
-    setTimeout(() => { hideTransition(); startRound2Mcq(); }, 1600);
+    showTransition('Round 1 Completed!', 'Launching Round 2 (MCQ Examination)...');
+    apiPostWithRetry({ action: 'saveRound1', token: TOKEN, answers: R1_ANSWERS, violations: VIOLATIONS }, 2).catch(() => {});
+    setTimeout(() => { hideTransition(); startRound2Mcq(); }, 1000);
   } else {
     await finalizeEntireInterview();
   }
 }
+
+/* ============================================================================
+   ROUND 2: MCQ EXAMINATION
+============================================================================ */
 
 function startRound2Mcq() {
   ACTIVE_ROUND = 2;
@@ -670,7 +845,7 @@ function startRound2Mcq() {
   document.getElementById('mcqPane').classList.remove('hidden');
   document.getElementById('timerLabel').textContent = 'ROUND 2 TIME LEFT';
 
-  startTimer(SESSION.campaign.round2Minutes * 60, () => submitRound2(true));
+  startRoundTimer(SESSION.campaign.round2Minutes * 60, () => submitRound2(true));
   renderMcqQuestion();
 }
 
@@ -714,33 +889,34 @@ async function submitRound2(autoByTimer) {
   clearInterval(ROUND_TIMER);
 
   const hasR3 = !!SESSION.campaign.round3Enabled && (SESSION.campaign.round3Questions || []).length > 0;
-  showTransition(
-    'Round 2 Submitted!',
-    hasR3 ? 'Saving MCQs and launching Round 3 (HR Interview)...' : 'Saving MCQs and submitting your final assessment...'
-  );
-
-  try {
-    await apiPostWithRetry({ action: 'saveRound2', token: TOKEN, answers: MCQ_ANSWERS, violations: VIOLATIONS }, 3);
-  } catch (e) {
-    // Round 2 is also re-bundled in completeAssessment at the end
-  }
-
   if (hasR3) {
-    setTimeout(() => { hideTransition(); startSpokenRound(3); }, 1600);
+    showTransition('Round 2 Submitted!', 'Launching Round 3 (Spoken HR Interview)...');
+    apiPostWithRetry({ action: 'saveRound2', token: TOKEN, answers: MCQ_ANSWERS, violations: VIOLATIONS }, 2).catch(() => {});
+    setTimeout(() => { hideTransition(); startSpokenRound(3); }, 1000);
   } else {
     await finalizeEntireInterview();
   }
 }
 
+/* ============================================================================
+   FAST FINAL SUBMISSION (~1-2 SECONDS) + BACKGROUND AI EVALUATION
+============================================================================ */
+
 async function finalizeEntireInterview() {
+  if (SUBMITTING_FINAL) return;
+  SUBMITTING_FINAL = true;
   EXAM_ACTIVE = false;
   clearInterval(ROUND_TIMER);
+  clearInterval(OVERALL_TIMER);
   stopListening();
+  stopBackupRecorderOnly();
   window.speechSynthesis.cancel();
+  document.getElementById('fsLockOverlay').classList.add('hidden');
   document.getElementById('viewSaveFailed').classList.add('hidden');
-  showTransition('Submitting Assessment...', 'Saving all 3 rounds and running APEX AI Evaluation. Please keep this tab open...');
+  showTransition('Submitting Interview...', 'Saving your responses securely...');
 
   try {
+    // Fast atomic save (does NOT wait for Gemini AI)
     await apiPostWithRetry({
       action: 'completeAssessment',
       token: TOKEN,
@@ -750,13 +926,24 @@ async function finalizeEntireInterview() {
       violations: VIOLATIONS
     }, 3);
 
+    // Immediately show completion to student
     stopMedia();
     try { if (document.fullscreenElement) await document.exitFullscreen(); } catch (e) {}
     hideTransition();
     document.getElementById('warnBanner').classList.add('hidden');
     document.getElementById('viewExam').classList.add('hidden');
     document.getElementById('viewDone').classList.remove('hidden');
+
+    // Trigger AI evaluation silently in the background (zero wait for student!)
+    fetch(API_URL, {
+      method: 'POST',
+      redirect: 'follow',
+      keepalive: true,
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'evaluateAi', token: TOKEN })
+    }).catch(() => {});
   } catch (err) {
+    SUBMITTING_FINAL = false;
     hideTransition();
     document.getElementById('viewExam').classList.add('hidden');
     document.getElementById('saveFailMsg').textContent = 'Save error: ' + (err.message || err);
@@ -764,22 +951,46 @@ async function finalizeEntireInterview() {
   }
 }
 
-function startTimer(totalSeconds, onExpire) {
+/* ============================================================================
+   TIMERS & STRICT FULLSCREEN ANTI-CHEAT
+============================================================================ */
+
+function startRoundTimer(totalSeconds, onExpire) {
   clearInterval(ROUND_TIMER);
   SECONDS_LEFT = totalSeconds;
-  updateTimerDisplay();
+  updateRoundTimerDisplay();
   ROUND_TIMER = setInterval(() => {
     SECONDS_LEFT--;
-    updateTimerDisplay();
+    updateRoundTimerDisplay();
     if (SECONDS_LEFT <= 0) { clearInterval(ROUND_TIMER); onExpire(); }
   }, 1000);
 }
 
-function updateTimerDisplay() {
-  const m = String(Math.floor(Math.max(0, SECONDS_LEFT) / 60)).padStart(2, '0');
-  const s = String(Math.max(0, SECONDS_LEFT) % 60).padStart(2, '0');
-  document.getElementById('timerVal').textContent = `${m}:${s}`;
+function startOverallTimer(totalSeconds) {
+  clearInterval(OVERALL_TIMER);
+  OVERALL_SECONDS_LEFT = totalSeconds;
+  updateOverallTimerDisplay();
+  OVERALL_TIMER = setInterval(() => {
+    OVERALL_SECONDS_LEFT--;
+    updateOverallTimerDisplay();
+    if (OVERALL_SECONDS_LEFT <= 0) {
+      clearInterval(OVERALL_TIMER);
+      clearInterval(ROUND_TIMER);
+      if (ACTIVE_ROUND === 1 || ACTIVE_ROUND === 3) saveCurrentSpokenAnswer();
+      finalizeEntireInterview();
+    }
+  }, 1000);
 }
+
+function formatMMSS(sec) {
+  const s = Math.max(0, sec);
+  const m = String(Math.floor(s / 60)).padStart(2, '0');
+  const rem = String(s % 60).padStart(2, '0');
+  return `${m}:${rem}`;
+}
+
+function updateRoundTimerDisplay() { document.getElementById('timerVal').textContent = formatMMSS(SECONDS_LEFT); }
+function updateOverallTimerDisplay() { document.getElementById('overallTimerVal').textContent = formatMMSS(OVERALL_SECONDS_LEFT); }
 
 function enableAntiCheat() {
   document.addEventListener('contextmenu', e => { if (EXAM_ACTIVE) { e.preventDefault(); recordViolation('right_click'); } });
@@ -797,11 +1008,12 @@ function enableAntiCheat() {
   document.addEventListener('visibilitychange', () => { if (EXAM_ACTIVE && document.hidden) recordViolation('tab_switch'); });
   window.addEventListener('blur', () => { if (EXAM_ACTIVE) recordViolation('window_focus_lost'); });
   document.addEventListener('fullscreenchange', () => {
-    if (EXAM_ACTIVE && !document.fullscreenElement) {
+    if (!EXAM_ACTIVE) return;
+    if (!document.fullscreenElement) {
       recordViolation('fullscreen_exited');
-      showWarn('⚠ You exited fullscreen! This has been logged. Click here to return to fullscreen.', () => {
-        document.documentElement.requestFullscreen().catch(() => {});
-      });
+      document.getElementById('fsLockOverlay').classList.remove('hidden');
+    } else {
+      document.getElementById('fsLockOverlay').classList.add('hidden');
     }
   });
 }
@@ -809,14 +1021,8 @@ function enableAntiCheat() {
 function recordViolation(type) {
   VIOLATIONS.push({ type: type, round: ACTIVE_ROUND, time: new Date().toLocaleTimeString() });
   document.getElementById('violCountLbl').textContent = VIOLATIONS.length;
-  showWarn('⚠ Exam Alert Logged (' + type.replace(/_/g, ' ') + '). Stay inside the interview window.');
-}
-
-function showWarn(msg, clickFn) {
   const b = document.getElementById('warnBanner');
-  b.textContent = msg;
-  b.style.cursor = clickFn ? 'pointer' : 'default';
-  b.onclick = clickFn || null;
+  b.textContent = '⚠ Exam Alert Logged (' + type.replace(/_/g, ' ') + '). Stay in fullscreen inside the interview window.';
   b.classList.remove('hidden');
 }
 
